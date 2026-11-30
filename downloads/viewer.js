@@ -33,9 +33,11 @@ export function createViewer(el, parts, opts = {}) {
   const vol = g => { const s = g.boundingBox.getSize(new THREE.Vector3()); return s.x * s.y * s.z; };
   const big = geos.length > 1 ? geos.indexOf(geos.reduce((m, g) => vol(g) > vol(m) ? g : m)) : -1;
   let k = 0;
+  const colors = [];
   parts.forEach((p, i) => {
     const geo = geos[i];
     const color = i === big ? 0x9aa5ae : [0xff7a2e, 0x5aa7e8, 0x3cc487, 0xe3b13c][k++ % 4];
+    colors.push('#' + color.toString(16).padStart(6, '0'));
     const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.05, flatShading: false });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = p.name || 'Teil ' + (i + 1);
@@ -108,6 +110,7 @@ export function createViewer(el, parts, opts = {}) {
 
   return {
     canvas: renderer.domElement,
+    colors,
     size: { x: size.x, y: size.y, z: size.z },
     reset,
     toggleRotate() { controls.autoRotate = !controls.autoRotate; return controls.autoRotate; },

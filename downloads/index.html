@@ -68,7 +68,7 @@
 .dgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);grid-template-areas:"gal side" "txt side";gap:22px;align-items:start}
 .dgrid>*{min-width:0}.dgrid .gal{grid-area:gal}.dgrid .side{grid-area:side;grid-row:1/span 2}.dgrid .txt{grid-area:txt;display:flex;flex-direction:column;gap:12px}
 @media (max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"gal" "side" "txt"}.dgrid .side{grid-row:auto}}
-@media (max-width:600px){.stage .hint{display:none}}
+@media (max-width:600px){.stage .hint{display:none}.stage .parts3d{top:44px;max-width:70%;gap:4px}.stage .parts3d button{font-size:11px;padding:3px 8px}}
 .gal{display:flex;flex-direction:column;gap:10px}
 .gtabs{display:flex;gap:6px;flex-wrap:wrap}
 .gtabs button{font:600 14px var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);background:none;border:1.5px solid var(--rule);border-radius:999px;padding:5px 13px;cursor:pointer}
@@ -78,6 +78,11 @@
 .stage .v3d{position:absolute;inset:0;touch-action:none}
 .stage .v3d canvas{display:block}
 .stage .tools{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:2}
+.stage .parts3d{position:absolute;right:10px;top:48px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:55%;z-index:2}
+.stage .parts3d button{display:flex;align-items:center;gap:6px;font:500 12.5px var(--f-body,inherit);background:rgba(11,20,28,.8);color:var(--ink);border:1px solid var(--rule);border-radius:999px;padding:4px 10px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage .parts3d button i{width:9px;height:9px;border-radius:50%;flex:none;background:#9aa5ae}
+.stage .parts3d button[aria-pressed="false"]{opacity:.45}
+.stage .parts3d button[aria-pressed="false"] i{background:transparent!important;box-shadow:inset 0 0 0 1.5px #9aabb8}
 .stage.is3d{background:#27272a;container-type:inline-size}
 .brand3d{position:absolute;inset:0;pointer-events:none;z-index:1}
 .brand3d .pill{position:absolute;background:rgba(11,20,28,.80);border:1px solid rgba(255,255,255,.08)}
@@ -542,6 +547,18 @@ async function brandImage(src, title, sub, bg = '#27272a') {
 const brand3d = title => `<div class="brand3d" aria-hidden="true"><div class="pill cap">${esc(title)}<small>3D-Ansicht</small></div>
   <div class="pill badge"><svg viewBox="0 0 64 64"><path d="M6 30 C18 10 46 10 58 30" fill="none" stroke="#e7edf2" stroke-width="5" stroke-linecap="round"/><path d="M14 27 L32 54 M24 20 L32 54 M40 20 L32 54 M50 27 L32 54" fill="none" stroke="#e7edf2" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M32 54 L32 30" fill="none" stroke="#ff7a2e" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="27" r="3.4" fill="#ff7a2e"/></svg><span class="wm"><b>trim</b><span>werk</span><i></i></span></div></div>`;
 
+// Varianten wie „XL“ liegen deckungsgleich über dem Normalteil – standardmäßig ausblenden
+const isVariant = n => /(^|[\s_.-])xl([\s_.-]|$)/i.test(n.replace(/\.stl$/i, ''));
+const defaultVisible = names => { const v = names.map(n => !isVariant(n)); return v.some(Boolean) ? v : names.map(() => true); };
+const partLabel = n => n.replace(/\.stl$/i, '').replace(/^Trimwerk[_ ]Go[_ ]/i, '').replace(/[_]+/g, ' ');
+// gemeinsamen Namensanfang weglassen: „Zielscheibe v4 Basis / … Scheibe“ → „Basis“, „Scheibe“
+const shortLabels = names => {
+  const w = names.map(n => partLabel(n).split(/\s+/));
+  let k = 0;
+  while (w.every(a => a.length > k + 1 && a[k].toLowerCase() === w[0][k].toLowerCase())) k++;
+  return w.map(a => a.slice(k).join(' '));
+};
+
 async function show3d(r, stls) {
   const st = $('gStage');
   const total = stls.reduce((s, f) => s + (f.size || 0), 0);
@@ -555,10 +572,28 @@ async function show3d(r, stls) {
     ]);
     if (!document.querySelector('#gTabs [data-k="3d"][aria-pressed="true"]')) return;   // inzwischen umgeschaltet
     st.classList.add('is3d');
-    st.innerHTML = '<div class="v3d" id="v3d"></div>' + brand3d(r.title) + '<span class="hint">Ziehen = drehen · Mausrad/zwei Finger = zoomen</span><div class="tools"><button id="v3rot">Drehen</button><button id="v3res">Ansicht</button></div>';
-    viewer = mod.createViewer($('v3d'), parts, { autoRotate: true });
-    $('gCap').textContent = stls.map(f => f.name).join(' · ') + ' · ' + [viewer.size.x, viewer.size.y, viewer.size.z].map(n => Math.round(n)).join(' × ') + ' mm';
-    $('v3rot').onclick = () => { $('v3rot').textContent = viewer.toggleRotate() ? 'Stopp' : 'Drehen'; };
+    st.innerHTML = '<div class="v3d" id="v3d"></div>' + brand3d(r.title) + '<span class="hint">Ziehen = drehen · Mausrad/zwei Finger = zoomen</span><div class="tools"><button id="v3rot">Drehen</button><button id="v3res">Ansicht</button></div>' + (parts.length > 1 ? '<div class="parts3d" id="v3parts"></div>' : '');
+    const vis = defaultVisible(parts.map(p => p.name));
+    let rotating = true;
+    const build = () => {
+      if (viewer) viewer.dispose();
+      const show = parts.filter((_, i) => vis[i]);
+      viewer = mod.createViewer($('v3d'), show, { autoRotate: rotating });
+      $('gCap').textContent = show.map(p => p.name).join(' · ') + ' · ' + [viewer.size.x, viewer.size.y, viewer.size.z].map(n => Math.round(n)).join(' × ') + ' mm';
+      const box = $('v3parts');
+      if (box) {
+        let c = 0;
+        const labels = shortLabels(parts.map(p => p.name));
+        box.innerHTML = parts.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${vis[i]}" title="${esc(p.name)}"><i${vis[i] ? ` style="background:${viewer.colors[c++]}"` : ''}></i>${esc(labels[i])}</button>`).join('');
+        box.querySelectorAll('button').forEach(b => b.onclick = () => {
+          const i = +b.dataset.i;
+          if (vis[i] && vis.filter(Boolean).length === 1) return;   // mindestens ein Teil bleibt sichtbar
+          vis[i] = !vis[i]; build();
+        });
+      }
+    };
+    build();
+    $('v3rot').onclick = () => { rotating = viewer.toggleRotate(); $('v3rot').textContent = rotating ? 'Stopp' : 'Drehen'; };
     $('v3rot').textContent = 'Stopp';
     $('v3res').onclick = () => viewer.reset();
   } catch (e) {
@@ -675,7 +710,8 @@ async function shrink(file, max = 1800) {
 }
 async function renderPreviews(stlFiles, title) {
   const mod = await import('./viewer.js');
-  const parts = await Promise.all(stlFiles.map(async f => ({ name: f.name, buffer: await f.arrayBuffer() })));
+  const vis = defaultVisible(stlFiles.map(f => f.name));
+  const parts = await Promise.all(stlFiles.filter((_, i) => vis[i]).map(async f => ({ name: f.name, buffer: await f.arrayBuffer() })));
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:-4000px;top:0;width:2000px;height:1250px';
   document.body.appendChild(box);

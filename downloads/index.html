@@ -256,7 +256,7 @@ textarea.i{min-height:110px;resize:vertical;line-height:1.5}
         <div class="full"><label class="f" for="eP">So druckst du es <small>(Material, Schichthöhe, Ausrichtung, Stützen … eine Zeile = ein Punkt)</small></label><textarea class="i" id="eP" maxlength="4000" placeholder="Material: PETG&#10;Schichthöhe 0,2 mm&#10;Ohne Stützen, flache Seite aufs Bett"></textarea></div>
         <div class="full"><label class="f" for="eH">Zubehör <small>(Schrauben, Magnete … eine Zeile = ein Punkt)</small></label><textarea class="i" id="eH" maxlength="2000" style="min-height:70px"></textarea></div>
 
-        <div class="full" id="eExistWrap" hidden><label class="f">Vorhandene Dateien <small>(Bild antippen = groß ansehen · ↑↓ = Reihenfolge, das erste Bild ist das Titelbild · × entfernt beim Speichern)</small></label><ul class="exist" id="eExist"></ul></div>
+        <div class="full" id="eExistWrap" hidden><label class="f">Vorhandene Dateien <small>(Bild antippen = groß ansehen · ↑↓ = Reihenfolge, das erste Bild ist das Titelbild · × entfernt beim Speichern)</small></label><ul class="exist" id="eExist"></ul><button type="button" class="btn2 ghost" id="eRegen" hidden style="margin-top:8px">✦ Vorschaubilder neu erzeugen</button></div>
 
         <div class="full drop"><label class="f" for="eM">Druckdateien <small>(STL, 3MF, STEP, PDF, ZIP · je max. 50 MB)</small></label>
           <input type="file" id="eM" multiple accept=".stl,.3mf,.step,.stp,.pdf,.zip"><ul class="pl" id="eMl"></ul></div>
@@ -643,6 +643,8 @@ function openEdit(r) {
     $('eOff').checked = !!r.official; $('eRights').checked = true;
   }
   $('eExistWrap').hidden = !(r && r.files.length);
+  $('eRegen').hidden = !(r && r.files.some(f => f.kind === 'stl'));
+  $('eRegen').disabled = false; $('eRegen').textContent = '✦ Vorschaubilder neu erzeugen';
   const isImg = f => f.kind === 'cad' || f.kind === 'foto';
   $('eExist').innerHTML = r ? r.files.map(f => `<li data-id="${esc(f.id)}">
       ${isImg(f) ? `<button type="button" class="xt" data-act="view" aria-label="Groß ansehen"><img src="${esc(urls[f.path] || '')}" alt="" loading="lazy"></button>`
@@ -696,6 +698,38 @@ async function brandExisting(id, li, btn) {
     btn.textContent = '✓';
   } catch (e) { alertMsg(msg, e); btn.disabled = false; btn.textContent = '✦'; }
 }
+
+// Vorschaubilder aus den vorhandenen STL neu rendern und die alten „vorschau-…“ ersetzen
+$('eRegen').addEventListener('click', async () => {
+  const r = editRow; if (!r) return;
+  const btn = $('eRegen'), msg = $('eMsg');
+  const stls = r.files.filter(f => f.kind === 'stl');
+  btn.disabled = true; btn.textContent = '… erzeuge Vorschau';
+  try {
+    msg.className = 'msg'; msg.textContent = 'Lade STL-Dateien und rendere die Vorschau …';
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(stls.map(f => f.path), 600);
+    if (error) throw error;
+    const files = await Promise.all(data.map(async (x, i) => new File([await (await fetch(x.signedUrl)).arrayBuffer()], stls[i].name)));
+    const title = $('eT').value.trim() || r.title;
+    const prev = await renderPreviews(files, title);
+    const old = r.files.filter(f => f.kind === 'cad' && /^vorschau-\d+\.jpg$/i.test(f.name));
+    for (let i = 0; i < prev.length; i++) {
+      const path = `${r.owner}/${r.id}/${Date.now().toString(36)}v${i}-${prev[i].name}`;
+      const { error: ue } = await sb.storage.from(BUCKET).upload(path, prev[i].blob, { contentType: 'image/jpeg', upsert: false });
+      if (ue) throw ue;
+      const { error: fe } = await sb.from('download_files').insert({ download_id: r.id, kind: 'cad', path, name: prev[i].name, size: prev[i].blob.size, caption: prev[i].caption, sort: i - prev.length });
+      if (fe) throw fe;
+    }
+    if (old.length) {
+      await sb.storage.from(BUCKET).remove(old.map(f => f.path));
+      const { error: de } = await sb.from('download_files').delete().in('id', old.map(f => f.id));
+      if (de) throw de;
+    }
+    await refresh(false);
+    openEdit(byKey(r.slug || r.id));
+    msg.className = 'msg ok'; msg.textContent = 'Vorschaubilder neu erzeugt' + (old.length ? ' und die alten ersetzt.' : '.');
+  } catch (e) { alertMsg(msg, e); btn.disabled = false; btn.textContent = '✦ Vorschaubilder neu erzeugen'; }
+});
 
 const extOf = n => (n.split('.').pop() || '').toLowerCase();
 const safe = n => n.normalize('NFKD').replace(/[^\w.\-]+/g, '_').replace(/_+/g, '_').slice(-80);

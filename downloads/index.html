@@ -550,7 +550,7 @@ const brand3d = title => `<div class="brand3d" aria-hidden="true"><div class="pi
 
 // Varianten wie „XL“ liegen deckungsgleich über dem Normalteil – standardmäßig ausblenden
 // Druckfarbe einer STL (im Feld caption als „farbe:#rrggbb“ gespeichert)
-const FARBEN = [['', 'Farbe: automatisch'], ['#ff7a2e', 'Orange'], ['#7b858d', 'Grau'], ['#2b2f33', 'Schwarz'], ['#e9ecef', 'Weiß'], ['#5aa7e8', 'Blau'], ['#3cc487', 'Grün'], ['#e3b13c', 'Gelb'], ['#d9443a', 'Rot']];
+const FARBEN = [['', 'Farbe: automatisch'], ['#ff7a2e', 'Orange'], ['#7b858d', 'Grau'], ['#2b2f33', 'Schwarz'], ['#e9ecef', 'Weiß'], ['#6d8699', 'Misty Blue'], ['#1f35a8', 'Reflex Blue'], ['#1a7fd6', 'Marineblau'], ['#5aa7e8', 'Hellblau'], ['#3cc487', 'Grün'], ['#0f4a3c', 'Dunkelgrün'], ['#e3b13c', 'Gelb'], ['#d9443a', 'Rot'], ['#dccab5', 'Beige'], ['#5a3426', 'Braun']];
 const farbeOf = f => { const m = /^farbe:(#[0-9a-f]{6})$/i.exec(f && f.caption || ''); return m ? m[1].toLowerCase() : ''; };
 const isVariant = n => /(^|[\s_.-])xl([\s_.-]|$)/i.test(n.replace(/\.stl$/i, ''));
 const defaultVisible = names => { const v = names.map(n => !isVariant(n)); return v.some(Boolean) ? v : names.map(() => true); };

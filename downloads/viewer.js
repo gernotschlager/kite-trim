@@ -6,7 +6,7 @@ import { OrbitControls } from '../lib/three/OrbitControls.js';
 
 /**
  * Zeigt STL-Dateien in einem Element an.
- * parts: [{ buffer: ArrayBuffer, name }]
+ * parts: [{ buffer: ArrayBuffer, name, color? ('#rrggbb') }]
  * opts: { background, grid, autoRotate, preserve (für Screenshots) }
  * Rückgabe: { dispose(), reset(), toggleRotate(), canvas }
  */
@@ -36,7 +36,7 @@ export function createViewer(el, parts, opts = {}) {
   const colors = [];
   parts.forEach((p, i) => {
     const geo = geos[i];
-    const color = i === big ? 0x9aa5ae : [0xff7a2e, 0x5aa7e8, 0x3cc487, 0xe3b13c][k++ % 4];
+    const color = p.color ? parseInt(p.color.slice(1), 16) : i === big ? 0x9aa5ae : [0xff7a2e, 0x5aa7e8, 0x3cc487, 0xe3b13c][k++ % 4];
     colors.push('#' + color.toString(16).padStart(6, '0'));
     const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.05, flatShading: false });
     const mesh = new THREE.Mesh(geo, mat);

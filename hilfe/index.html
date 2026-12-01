@@ -280,14 +280,14 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
           <div>
             <table class="def"><tbody>
               <tr><th>Toleranz grün / gelb</th><td>Bis zu welcher Abweichung (mm) ein Wert grün bzw. gelb angezeigt wird; darüber rot. Voreinstellung 5 / 15 mm.</td></tr>
-              <tr><th>Laser-Offset</th><td>Abstand zwischen Messpunkt des Lasers und Anknüpfpunkt der Leine an der Zielscheibe. Wird von jeder Lasermessung abgezogen (Voreinstellung 18 mm).</td></tr>
+              <tr><th>Laser-Offset</th><td>Abstand von der Zielscheibe, auf die der Laser misst, bis zum Einhängepunkt der Leine. Wird von jeder Lasermessung abgezogen (Voreinstellung 18&nbsp;mm).</td></tr>
               <tr><th>Automatisch weiter</th><td>Nach jeder Messung zur nächsten Leine springen.</td></tr>
               <tr><th>Vor dem Überschreiben fragen</th><td>Rückfrage, wenn ein neuer Wert stark vom vorhandenen abweicht (mehr als die Gelb-Toleranz) – schützt z. B. bei Tests vor versehentlichem Überschreiben.</td></tr>
               <tr><th>Leine ansagen</th><td>Die App sagt die nächste Leine an (z. B. „a 1“) – praktisch, wenn du nicht aufs Handy schauen willst.</td></tr>
               <tr><th>Kite-Skizze</th><td>Skizze über der Leinenanzeige ein- oder ausblenden.</td></tr>
               <tr><th>Wind-Schnittstelle</th><td>Optional: Adresse und Passwort einer Schnittstelle, die Winddaten automatisch liefert. Ohne Eintrag lädst du Winddaten als Datei (siehe <a href="#wind">Winddaten</a>).</td></tr>
             </tbody></table>
-            <div class="todo"><b>✎ Ergänzen:</b> Wie wird der Laser-Offset für eine eigene Zielscheibe ermittelt?</div>
+            <p class="tip"><b>Laser-Offset für deine Zielscheibe ermitteln:</b> Leine einhängen und unter Zug bringen. Dann mit dem Messschieber den Abstand von der Vorderseite der Zielscheibe bis zu der Stelle messen, an der die Schlaufe am Stift bzw. an der Schraube anliegt. Diesen Wert unter „Laser-Offset Zielscheibe“ eintragen.</p>
           </div>
           <figure class="shot"><img src="img/app_cfg.webp" width="640" height="1385" loading="lazy" alt="Einstellungen der Mess-App"><figcaption>Einstellungen ⚙</figcaption></figure>
         </div>
@@ -656,7 +656,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
           <div><b>Freigabe</b><span>Erlaubnis, dass Freunde, alle Mitglieder oder ein Käufer einen Kite bzw. eine Messreihe sehen.</span></div>
           <div><b>Front-Main</b><span>Hauptleine, an der die Frontline angeknüpft wird. Über den Mixer laufen hier A-, B- und C-Ebene zusammen.</span></div>
           <div><b>Knotenleiter</b><span>Reihe von Knoten an der Bar zum Verlängern der Backlines; gleicht den Versatz zwischen Front- und Back-Main aus.</span></div>
-          <div><b>Laser-Offset</b><span>Wird von jeder Lasermessung abgezogen, damit die Leinenlänge ab Anknüpfpunkt stimmt.</span></div>
+          <div><b>Laser-Offset</b><span>Abstand von der Zielscheibe bis zum Einhängepunkt der Leine. Einmal unter Zug messen und in den Einstellungen ⚙ unter „Laser-Offset Zielscheibe“ eintragen. Die App zieht ihn von jeder Lasermessung ab, damit die Leinenlänge ab Anknüpfpunkt stimmt.</span></div>
           <div><b>Leinenplan</b><span>Solllängen aller Waageleinen laut Hersteller.</span></div>
           <div><b>Marker-Leine</b><span>Ausgewählte Leine je Ebene, die vor und nach dem Trimm gemessen wird.</span></div>
           <div><b>Messreihe</b><span>Ein kompletter Messdurchgang eines Kites; laufend oder gesichert.</span></div>

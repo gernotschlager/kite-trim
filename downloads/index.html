@@ -64,6 +64,8 @@
 .back:hover{color:var(--ink)}
 .dhead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end}
 .dhead h1{margin:6px 0 4px}
+.x3{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.x3 input{accent-color:var(--accent,#ff7a2e);width:15px;height:15px;margin:0}
 .dhead .by{color:var(--ink-2);font-size:14.5px}
 .dgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);grid-template-areas:"gal side" "txt side";gap:22px;align-items:start}
 .dgrid>*{min-width:0}.dgrid .gal{grid-area:gal}.dgrid .side{grid-area:side;grid-row:1/span 2}.dgrid .txt{grid-area:txt;display:flex;flex-direction:column;gap:12px}
@@ -370,7 +372,7 @@ $('filt').addEventListener('click', e => {
 
 // ---------- Detail ----------
 function renderDetail(r) {
-  const cad = imgs(r, 'cad'), foto = imgs(r, 'foto'), stls = r.files.filter(f => f.kind === 'stl');
+  const cad = imgs(r, 'cad'), foto = imgs(r, 'foto'), stls = r.files.filter(in3d);
   const tabs = [];
   if (stls.length) tabs.push(['3d', '3D-Ansicht']);
   tabs.push(['cad', 'Konstruktion' + (cad.length ? ' (' + cad.length + ')' : '')]);
@@ -549,9 +551,14 @@ const brand3d = title => `<div class="brand3d" aria-hidden="true"><div class="pi
   <div class="pill badge"><svg viewBox="0 0 64 64"><path d="M6 30 C18 10 46 10 58 30" fill="none" stroke="#e7edf2" stroke-width="5" stroke-linecap="round"/><path d="M14 27 L32 54 M24 20 L32 54 M40 20 L32 54 M50 27 L32 54" fill="none" stroke="#e7edf2" stroke-width="2" stroke-linecap="round" opacity=".55"/><path d="M32 54 L32 30" fill="none" stroke="#ff7a2e" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="27" r="3.4" fill="#ff7a2e"/></svg><span class="wm"><b>trim</b><span>werk</span><i></i></span></div></div>`;
 
 // Varianten wie „XL“ liegen deckungsgleich über dem Normalteil – standardmäßig ausblenden
-// Druckfarbe einer STL (im Feld caption als „farbe:#rrggbb“ gespeichert)
+// Druckfarbe und 3D-Sichtbarkeit einer STL (im Feld caption als „farbe:#rrggbb“ bzw. „no3d“ gespeichert, mit „;“ getrennt)
 const FARBEN = [['', 'Farbe: automatisch'], ['#ff7a2e', 'Orange'], ['#7b858d', 'Grau'], ['#2b2f33', 'Schwarz'], ['#e9ecef', 'Weiß'], ['#6d8699', 'Misty Blue'], ['#1f35a8', 'Reflex Blue'], ['#1a7fd6', 'Marineblau'], ['#5aa7e8', 'Hellblau'], ['#3cc487', 'Grün'], ['#0f4a3c', 'Dunkelgrün'], ['#e3b13c', 'Gelb'], ['#d9443a', 'Rot'], ['#dccab5', 'Beige'], ['#5a3426', 'Braun']];
-const farbeOf = f => { const m = /^farbe:(#[0-9a-f]{6})$/i.exec(f && f.caption || ''); return m ? m[1].toLowerCase() : ''; };
+const farbeOf = f => { const m = /(?:^|;)farbe:(#[0-9a-f]{6})(?:;|$)/i.exec(f && f.caption || ''); return m ? m[1].toLowerCase() : ''; };
+const no3dOf = f => /(?:^|;)no3d(?:;|$)/i.test(f && f.caption || '');
+const isMetaCap = c => /^(?:farbe:#[0-9a-f]{6}|no3d)(?:;(?:farbe:#[0-9a-f]{6}|no3d))*$/i.test(c || '');
+const metaCap = (farbe, no3d) => [farbe ? 'farbe:' + farbe : '', no3d ? 'no3d' : ''].filter(Boolean).join(';') || null;
+// STL, die in der 3D-Ansicht und in den Vorschaubildern erscheint (Hilfswerkzeuge lassen sich per Haken ausnehmen)
+const in3d = f => f.kind === 'stl' && !no3dOf(f);
 // Hilfsteile wie Bohrschablonen liegen ebenfalls im Weg – auch ausblenden (per Chip zuschaltbar)
 const isVariant = n => { const b = n.replace(/\.stl$/i, ''); return /(^|[\s_.-])xl([\s_.-]|$)/i.test(b) || /schablone|lehre/i.test(b); };
 const defaultVisible = names => { const v = names.map(n => !isVariant(n)); return v.some(Boolean) ? v : names.map(() => true); };
@@ -648,7 +655,7 @@ function openEdit(r) {
     $('eOff').checked = !!r.official; $('eRights').checked = true;
   }
   $('eExistWrap').hidden = !(r && r.files.length);
-  $('eRegen').hidden = !(r && r.files.some(f => f.kind === 'stl'));
+  $('eRegen').hidden = !(r && r.files.some(in3d));
   $('eRegen').disabled = false; $('eRegen').textContent = '✦ Vorschaubilder neu erzeugen';
   const isImg = f => f.kind === 'cad' || f.kind === 'foto';
   $('eExist').innerHTML = r ? r.files.map(f => `<li data-id="${esc(f.id)}">
@@ -656,19 +663,25 @@ function openEdit(r) {
                  : `<span class="xt file">${KIND[f.kind] || esc(f.kind)}</span>`}
       <span class="xi"><span class="xk">${f.kind === 'cad' ? 'Konstruktion' : f.kind === 'foto' ? 'Foto vom Druck' : 'Druckdatei'}</span>
         <span class="xn" title="${esc(f.name)}">${esc(f.name)}</span>
-        <span class="xs">${[farbeOf(f) ? '' : f.caption, fmtSize(f.size)].filter(Boolean).map(esc).join(' · ')}</span>${f.kind === 'stl' ? `<select class="xc" data-act="farbe" aria-label="Druckfarbe für 3D-Ansicht und Vorschau">${FARBEN.map(([v, l]) => `<option value="${v}"${farbeOf(f) === v ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}</span>
+        <span class="xs">${[isMetaCap(f.caption) ? '' : f.caption, fmtSize(f.size)].filter(Boolean).map(esc).join(' · ')}</span>${f.kind === 'stl' ? `<select class="xc" data-act="farbe" aria-label="Druckfarbe für 3D-Ansicht und Vorschau">${FARBEN.map(([v, l]) => `<option value="${v}"${farbeOf(f) === v ? ' selected' : ''}>${l}</option>`).join('')}</select><label class="x3"><input type="checkbox" data-act="no3d"${no3dOf(f) ? ' checked' : ''}> nicht in der 3D-Ansicht zeigen</label>` : ''}</span>
       <span class="xb">${isImg(f) ? '<button type="button" class="btn2 ghost" data-act="brand" title="trimwerk.-Logo nachträglich aufbringen" aria-label="Logo aufbringen">✦</button>' : ''}<button type="button" class="btn2 ghost" data-act="up" aria-label="Nach oben">↑</button><button type="button" class="btn2 ghost" data-act="down" aria-label="Nach unten">↓</button><button type="button" class="btn2 ghost" data-act="del" aria-label="Entfernen">×</button></span>
     </li>`).join('') : '';
   $('eCancel').href = r ? '#d=' + (r.slug || r.id) : '#';
 }
 $('eExist').addEventListener('change', async e => {
-  const sel = e.target.closest('select.xc'); if (!sel) return;
-  const f = editRow.files.find(x => x.id === sel.closest('li').dataset.id); if (!f) return;
-  const caption = sel.value ? 'farbe:' + sel.value : null;
+  const el = e.target.closest('select.xc, input[data-act="no3d"]'); if (!el) return;
+  const li = el.closest('li');
+  const f = editRow.files.find(x => x.id === li.dataset.id); if (!f) return;
+  const sel = li.querySelector('select.xc'), chk = li.querySelector('input[data-act="no3d"]');
+  const caption = metaCap(sel ? sel.value : '', chk && chk.checked);
   const { error } = await sb.from('download_files').update({ caption }).eq('id', f.id);
-  if (error) return alertMsg($('eMsg'), error);
+  if (error) { if (chk && el === chk) chk.checked = !chk.checked; return alertMsg($('eMsg'), error); }
   f.caption = caption;
-  $('eMsg').className = 'msg ok'; $('eMsg').textContent = 'Farbe gespeichert – gilt für die 3D-Ansicht und für „Vorschaubilder neu erzeugen“.';
+  $('eMsg').className = 'msg ok';
+  $('eMsg').textContent = el === chk
+    ? (chk.checked ? '„' + f.name + '“ wird nicht mehr in der 3D-Ansicht gezeigt – zum Herunterladen bleibt die Datei in der Liste.' : '„' + f.name + '“ erscheint wieder in der 3D-Ansicht.') + ' Gilt auch für „Vorschaubilder neu erzeugen“.'
+    : 'Farbe gespeichert – gilt für die 3D-Ansicht und für „Vorschaubilder neu erzeugen“.';
+  $('eRegen').hidden = !editRow.files.some(in3d);
 });
 $('eExist').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -717,7 +730,7 @@ async function brandExisting(id, li, btn) {
 $('eRegen').addEventListener('click', async () => {
   const r = editRow; if (!r) return;
   const btn = $('eRegen'), msg = $('eMsg');
-  const stls = r.files.filter(f => f.kind === 'stl');
+  const stls = r.files.filter(in3d);
   btn.disabled = true; btn.textContent = '… erzeuge Vorschau';
   try {
     msg.className = 'msg'; msg.textContent = 'Lade STL-Dateien und rendere die Vorschau …';

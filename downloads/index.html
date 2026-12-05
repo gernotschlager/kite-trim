@@ -559,8 +559,8 @@ const isMetaCap = c => /^(?:farbe:#[0-9a-f]{6}|no3d)(?:;(?:farbe:#[0-9a-f]{6}|no
 const metaCap = (farbe, no3d) => [farbe ? 'farbe:' + farbe : '', no3d ? 'no3d' : ''].filter(Boolean).join(';') || null;
 // STL, die in der 3D-Ansicht und in den Vorschaubildern erscheint (Hilfswerkzeuge lassen sich per Haken ausnehmen)
 const in3d = f => f.kind === 'stl' && !no3dOf(f);
-// Hilfsteile wie Bohrschablonen liegen ebenfalls im Weg – auch ausblenden (per Chip zuschaltbar)
-const isVariant = n => { const b = n.replace(/\.stl$/i, ''); return /(^|[\s_.-])xl([\s_.-]|$)/i.test(b) || /schablone|lehre/i.test(b); };
+// Hilfsteile wie Bohrschablonen werden per Haken „nicht in der 3D-Ansicht zeigen“ (no3d) ausgenommen
+const isVariant = n => /(^|[\s_.-])xl([\s_.-]|$)/i.test(n.replace(/\.stl$/i, ''));
 const defaultVisible = names => { const v = names.map(n => !isVariant(n)); return v.some(Boolean) ? v : names.map(() => true); };
 const partLabel = n => n.replace(/\.stl$/i, '').replace(/^Trimwerk[_ ]Go[_ ]/i, '').replace(/[_]+/g, ' ');
 // gemeinsamen Namensanfang weglassen: „Zielscheibe v4 Basis / … Scheibe“ → „Basis“, „Scheibe“

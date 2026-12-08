@@ -116,7 +116,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
           <li><a href="#start">Erste Schritte</a>
             <ol><li><a href="#konto">Konto und Anmeldung</a></li><li><a href="#browser">Passender Browser</a></li><li><a href="#installieren">App auf den Homescreen</a></li><li><a href="#laser-wahl">Welcher Laser?</a></li><li><a href="#laser">Laser verbinden</a></li></ol></li>
           <li><a href="#messen">Messen mit der App</a>
-            <ol><li><a href="#kite-waehlen">Kite wählen</a></li><li><a href="#ablauf">Ablauf einer Messung</a></li><li><a href="#korrigieren">Korrigieren und von Hand eintragen</a></li><li><a href="#uebersicht">Übersicht und Vergleich</a></li><li><a href="#sichern">Messreihe sichern</a></li><li><a href="#einstellungen">Einstellungen</a></li></ol></li>
+            <ol><li><a href="#kite-waehlen">Kite wählen</a></li><li><a href="#ablauf">Ablauf einer Messung</a></li><li><a href="#einhaengen">Wo wird eingehängt?</a></li><li><a href="#korrigieren">Korrigieren und von Hand eintragen</a></li><li><a href="#uebersicht">Übersicht und Vergleich</a></li><li><a href="#sichern">Messreihe sichern</a></li><li><a href="#einstellungen">Einstellungen</a></li></ol></li>
           <li><a href="#logbuch">Logbuch</a>
             <ol><li><a href="#lb-trimm">Trimm-Eintrag</a></li><li><a href="#lb-session">Session-Eintrag</a></li><li><a href="#wind">Winddaten</a></li></ol></li>
           <li><a href="#berichte">Meine Berichte</a>
@@ -238,7 +238,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
         <h3>Ablauf einer Messung</h3>
         <ol>
           <li>Kite im Trimwerk bzw. Trimwerk Go einspannen und unter Zug setzen (siehe <a href="../diy/index.html">DIY-Anleitung</a>).</li>
-          <li>Die App zeigt die aktuelle Leine groß an (z. B. <b>a1</b>), darunter <b>Soll</b> aus dem Leinenplan. Die <b>Kite-Skizze</b> zeigt, wo die Leine sitzt.</li>
+          <li>Die App zeigt die aktuelle Leine groß an (z. B. <b>a1</b>), darunter <b>Soll</b> aus dem Leinenplan. Die <b>Kite-Skizze</b> zeigt, wo die Leine sitzt, und das Feld <b>Einhängen</b> darüber, wo der Trim Checker hängen muss (siehe <a href="#einhaengen">Wo wird eingehängt?</a>).</li>
           <li>Laser auf die Zielscheibe richten und messen. Der Wert erscheint unter <b>Gemessen</b>, darunter die Abweichung zum Soll – grün, gelb oder rot je nach <a href="#einstellungen">Toleranz</a>.</li>
           <li>Die App springt zur nächsten Leine (abschaltbar). Mit <span class="ui">◀ Zurück</span> und <span class="ui">Weiter ▶</span> wechselst du selbst.</li>
           <li>Seite wechseln: auf <span class="ui">LINKS ⇄</span> tippen. Oben rechts siehst du den Fortschritt, z. B. <b>31/47 · gesamt 30/94</b>.</li>
@@ -252,6 +252,19 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
             <li><b>Dauer:</b> Hängt von der Kite-Größe und deiner Routine ab. Kleine Kites haben kürzere Leinen und sind schneller gemessen, und mit jeder Messung wirst du flotter.</li>
           </ul>
         </div>
+      </article>
+
+      <article class="topic" id="einhaengen">
+        <h3>Wo wird eingehängt?</h3>
+        <p>Der Trim Checker am Trimwerk Go hängt nicht immer an derselben Stelle. Wo, hängt von der Ebene ab – denn das Soll im Leinenplan zählt je Ebene ab einem anderen Punkt.</p>
+        <table class="def"><tbody>
+          <tr><th>A-Ebene</th><td><b>Anknüpfpunkt der Front-Main</b> – dort, wo die Bar-Leine angeknüpft wird</td></tr>
+          <tr><th>B-Ebene</th><td><b>Trimmschlaufe B</b> – dort, wo die Umlenkrolle hängt</td></tr>
+          <tr><th>C-Ebene</th><td><b>Trimmschlaufe C</b> – dort, wo die Umlenkrolle hängt</td></tr>
+          <tr><th>Z-Ebene</th><td><b>Anknüpfpunkt der Back-Main</b></td></tr>
+        </tbody></table>
+        <p>Die App zeigt den Einhängepunkt bei jeder Leine im Feld <span class="ui">Einhängen</span> an. Wechselt die Ebene oder die Seite, leuchtet es orange <b>⇄ Jetzt umhängen</b>, das Handy vibriert, und die Sprachausgabe sagt es an. Ein Tipp auf das Feld zeigt eine Skizze des Mixers mit dem Einhängepunkt.</p>
+        <div class="warn"><b>B und C nicht am Anknüpfpunkt einhängen.</b> Dann misst du Pulleyline und Front-Main mit, und die Werte sind viel zu lang. Außerdem koppelt die Pulleyline B und C: Die äußeren B-Leinen werden zuerst straff, und die äußeren C-Leinen bekommen keinen Zug.</div>
       </article>
 
       <article class="topic" id="korrigieren">
@@ -681,7 +694,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
       <article class="topic">
         <div class="gloss">
           <div><b>A-Ebene</b><span>Vorderste Waageleinen an der Eintrittskante; Referenz beim Trimm.</span></div>
-          <div><b>Anknüpfpunkt</b><span>Ende der Front- bzw. Back-Main, an dem die Flugleine angeknüpft wird. Ab hier wird gemessen.</span></div>
+          <div><b>Anknüpfpunkt</b><span>Ende der Front- bzw. Back-Main, an dem die Flugleine angeknüpft wird. Hier werden A und Z eingehängt; B und C an ihrer Trimmschlaufe (siehe <a href="#einhaengen">Wo wird eingehängt?</a>).</span></div>
           <div><b>B-Ebene</b><span>Zweite Leinenebene hinter der A-Ebene; läuft im Mixer über eine Umlenkrolle.</span></div>
           <div><b>Back-Main</b><span>Hauptleine, an der die Steuerleine angeknüpft wird – mit ihr lenkst du den Kite. Über die Pulleylines im Mixer hängt hier die Z-Ebene.</span></div>
           <div><b>Bericht</b><span>Auswertung einer gesicherten Messreihe mit Kennzahlen und Diagrammen.</span></div>
@@ -690,7 +703,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
           <div><b>Freigabe</b><span>Erlaubnis, dass Freunde, alle Mitglieder oder ein Käufer einen Kite bzw. eine Messreihe sehen.</span></div>
           <div><b>Front-Main</b><span>Hauptleine, an der die Frontline angeknüpft wird. Über den Mixer laufen hier A-, B- und C-Ebene zusammen.</span></div>
           <div><b>Knotenleiter</b><span>Reihe von Knoten an der Bar zum Verlängern der Backlines; gleicht den Versatz zwischen Front- und Back-Main aus.</span></div>
-          <div><b>Laser-Offset</b><span>Abstand von der Zielscheibe bis zum Einhängepunkt der Leine. Einmal unter Zug messen und in den Einstellungen ⚙ unter „Laser-Offset Zielscheibe“ eintragen. Die App zieht ihn von jeder Lasermessung ab, damit die Leinenlänge ab Anknüpfpunkt stimmt.</span></div>
+          <div><b>Laser-Offset</b><span>Abstand von der Zielscheibe bis zum Einhängepunkt der Leine. Einmal unter Zug messen und in den Einstellungen ⚙ unter „Laser-Offset Zielscheibe“ eintragen. Die App zieht ihn von jeder Lasermessung ab, damit die Leinenlänge ab dem Einhängepunkt stimmt.</span></div>
           <div><b>Leinenplan</b><span>Solllängen aller Waageleinen laut Hersteller.</span></div>
           <div><b>Marker-Leine</b><span>Ausgewählte Leine je Ebene, die vor und nach dem Trimm gemessen wird.</span></div>
           <div><b>Messreihe</b><span>Ein kompletter Messdurchgang eines Kites; laufend oder gesichert.</span></div>

@@ -82,6 +82,7 @@
   #group{color:var(--muted);font-size:15px;min-height:1.2em}
   .offwarn{background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1.5px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.4}
   .offwarn a{color:var(--text)}
+  #toast.err{background:var(--bad);color:#fff}
   .hook{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 6px;padding:6px 10px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;cursor:pointer;text-align:left}
   .hook svg{width:46px;height:40px;flex:none}
   .hook span{flex:1;min-width:0;font-size:15px;line-height:1.25}
@@ -309,6 +310,7 @@
   <label><input type="checkbox" id="cAuto" style="width:auto"> Nach Messung automatisch weiter</label>
   <label><input type="checkbox" id="cVoice" style="width:auto"> Leine ansagen (Sprachausgabe, z. B. „a 1“ – beim Ebenenwechsel mit Hinweis zum Umhängen)</label>
   <label><input type="checkbox" id="cMap" style="width:auto"> Kite-Skizze anzeigen</label>
+  <label><input type="checkbox" id="cErr" style="width:auto"> Warnton und Ansage bei Fehlmessung (gleicher Wert wie die Leine davor, Ausreißer in der Ebene, grober Fehler)</label>
   <label><input type="checkbox" id="cGuard" style="width:auto"> Vor dem Überschreiben fragen (wenn der neue Wert mehr als die Gelb-Toleranz abweicht)</label>
   <button class="btn" id="btAll" style="width:100%;margin-top:14px">🔍 Laser suchen – alle Geräte anzeigen</button>
   <details style="margin-top:12px"><summary>Bluetooth-Rohdaten</summary><div id="log"></div></details>
@@ -897,8 +899,9 @@ function switchSide(){ if (!N()) return; pos = pos < N() ? pos + N() : pos - N()
 $('sideTag').onclick = switchSide;
 function go(d){ if (!N()) return; pos = Math.max(0, Math.min(total() - 1, pos + d)); render(); }
 
-function showToast(txt, undo){
+function showToast(txt, undo, err){
   $('toastTxt').textContent = txt;
+  $('toast').classList.toggle('err', !!err);
   $('undo').style.display = undo ? '' : 'none';
   $('toast').classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), undo ? 6000 : 4000);
@@ -931,14 +934,65 @@ function owShow(){
 $('owYes').onclick = () => { const x = owPending; owPending = null; $('owDlg').close(); if (x) commitMeasure(x.p, x.mm, x.off); };
 $('owKeep').onclick = () => { owPending = null; $('owDlg').close(); showToast('Wert behalten – nichts geändert'); };
 $('owDlg').addEventListener('close', () => { owPending = null; });
+/* ---------- Fehlmessung erkennen (Plausibilität, nicht Toleranz) ---------- */
+const ERR_SAME = 3, ERR_OUTLIER = 30, ERR_GROSS = 100;
+function checkMeasure(p, mm){
+  const i = p % N(), side = p < N() ? 'L' : 'R', line = lines[i];
+  // gleicher Wert wie eine der drei Leinen davor (Leine doppelt gemessen, App schon weitergesprungen)
+  const prev = [1, 2, 3].map(k => lines[i - k]).find(l => l && l[side] != null && Math.abs(mm - l[side]) <= ERR_SAME && Math.abs((line.soll || 0) - (l.soll || 0)) > 2 * ERR_SAME);
+  if (prev)
+    return { txt: `${line.name} hat fast denselben Wert wie ${prev.name} – Leine doppelt gemessen oder verwechselt?`,
+             say: `Achtung: ${spoken(line.name)} gleich wie ${spoken(prev.name)}. Leine verwechselt?` };
+  if (line.soll == null) return null;
+  const lv = lvlOf(line);
+  const devs = lines.filter((l, k) => k !== i && lvlOf(l) === lv && l[side] != null && l.soll != null).map(l => l[side] - l.soll).sort((a, b) => a - b);
+  const d = mm - line.soll;
+  if (devs.length >= 2){
+    const med = devs.length % 2 ? devs[(devs.length - 1) / 2] : (devs[devs.length / 2 - 1] + devs[devs.length / 2]) / 2;
+    if (Math.abs(d - med) > ERR_OUTLIER)
+      return { txt: `${line.name} weicht ${Math.round(Math.abs(d - med))} mm von den anderen ${lv}-Leinen ab – Zug, Leine und Einhängen prüfen.`,
+               say: `Achtung: ${spoken(line.name)} weicht stark ab. Zug und Einhängen prüfen.` };
+  } else if (Math.abs(d) > ERR_GROSS){
+    return { txt: `${line.name} liegt ${Math.round(Math.abs(d))} mm neben dem Soll – Offset und Einhängepunkt prüfen.`,
+             say: `Achtung: ${spoken(line.name)} liegt weit neben dem Soll. Offset und Einhängen prüfen.` };
+  }
+  return null;
+}
+let audioCtx = null;
+document.addEventListener('pointerdown', () => { try{ audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} }, { passive: true });
+function errSound(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime;
+    [[330, 0], [220, 0.22]].forEach(([f, dt]) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + dt); g.gain.exponentialRampToValueAtTime(0.25, t + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.2);
+      o.connect(g).connect(audioCtx.destination); o.start(t + dt); o.stop(t + dt + 0.21);
+    });
+  }catch(e){}
+}
+
 function commitMeasure(p, mm, off){
   hookClear();
+  const warn = cfg.err !== false ? checkMeasure(p, mm) : null;
   const l0 = lines[p % N()], side0 = p < N() ? 'L' : 'R';
   const line = l0, side = side0;
   const old = setValue(p, mm);
   if (navigator.vibrate) navigator.vibrate(60);
   lastUndo = { p, old };
   const saved = `${line.name} ${side === 'L' ? 'links' : 'rechts'}: ${fmt(mm)} mm gespeichert${off ? ` (−${off} Offset)` : ''}`;
+  if (warn){
+    // Fehlmessung: gespeichert, aber auf der Leine bleiben – nochmal messen oder „Weiter“
+    pos = p; render();
+    if (navigator.vibrate) navigator.vibrate([300, 120, 300]);
+    errSound();
+    showToast('⚠ ' + warn.txt + ' Nochmal messen oder „Weiter“.', true, true);
+    if (cfg.voice !== false && 'speechSynthesis' in window){
+      try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(warn.say); u.lang = 'de-DE'; speechSynthesis.speak(u); }catch(e){}
+    }
+    return;
+  }
   if (cfg.auto){
     const sideEnd = p % N() === N() - 1;
     if (sideEnd){
@@ -1230,14 +1284,14 @@ $('listClose').onclick = () => $('list').close();
 /* ---------- Einstellungen ---------- */
 function openCfg(){
   $('cUrl').value = cfg.url; $('cKey').value = cfg.key;
-  $('cTol1').value = cfg.tol1; $('cTol2').value = cfg.tol2; $('cAuto').checked = cfg.auto; $('cOff').value = cfg.offset; $('cVoice').checked = cfg.voice !== false; $('cMap').checked = cfg.map !== false; $('cGuard').checked = cfg.guard !== false;
+  $('cTol1').value = cfg.tol1; $('cTol2').value = cfg.tol2; $('cAuto').checked = cfg.auto; $('cOff').value = cfg.offset; $('cVoice').checked = cfg.voice !== false; $('cMap').checked = cfg.map !== false; $('cGuard').checked = cfg.guard !== false; $('cErr').checked = cfg.err !== false;
   $('cfg').showModal();
 }
 $('cfgBtn').onclick = openCfg;
 $('cfgCancel').onclick = () => $('cfg').close();
 $('cfgSave').onclick = () => {
   cfg = { url:$('cUrl').value.trim(), key:$('cKey').value, tol1:+$('cTol1').value || 5,
-          tol2:+$('cTol2').value || 15, auto:$('cAuto').checked, voice:$('cVoice').checked, map:$('cMap').checked, guard:$('cGuard').checked,
+          tol2:+$('cTol2').value || 15, auto:$('cAuto').checked, voice:$('cVoice').checked, map:$('cMap').checked, guard:$('cGuard').checked, err:$('cErr').checked,
           offset: $('cOff').value.trim() === '' ? 18 : +$('cOff').value.replace(',', '.') };
   store.set('cfg', cfg); $('cfg').close(); loadKites(); if (N()) render();
 };

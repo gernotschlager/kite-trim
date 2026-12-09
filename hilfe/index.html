@@ -116,7 +116,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
           <li><a href="#start">Erste Schritte</a>
             <ol><li><a href="#konto">Konto und Anmeldung</a></li><li><a href="#browser">Passender Browser</a></li><li><a href="#installieren">App auf den Homescreen</a></li><li><a href="#laser-wahl">Welcher Laser?</a></li><li><a href="#laser">Laser verbinden</a></li><li><a href="#offset">Zuerst: Offset ermitteln</a></li></ol></li>
           <li><a href="#messen">Messen mit der App</a>
-            <ol><li><a href="#kite-waehlen">Kite wählen</a></li><li><a href="#ablauf">Ablauf einer Messung</a></li><li><a href="#einhaengen">Wo wird eingehängt?</a></li><li><a href="#korrigieren">Korrigieren und von Hand eintragen</a></li><li><a href="#uebersicht">Übersicht und Vergleich</a></li><li><a href="#sichern">Messreihe sichern</a></li><li><a href="#einstellungen">Einstellungen</a></li></ol></li>
+            <ol><li><a href="#kite-waehlen">Kite wählen</a></li><li><a href="#ablauf">Ablauf einer Messung</a></li><li><a href="#einhaengen">Wo wird eingehängt?</a></li><li><a href="#fehlmessung">Fehlmessung</a></li><li><a href="#korrigieren">Korrigieren und von Hand eintragen</a></li><li><a href="#uebersicht">Übersicht und Vergleich</a></li><li><a href="#sichern">Messreihe sichern</a></li><li><a href="#einstellungen">Einstellungen</a></li></ol></li>
           <li><a href="#logbuch">Logbuch</a>
             <ol><li><a href="#lb-trimm">Trimm-Eintrag</a></li><li><a href="#lb-session">Session-Eintrag</a></li><li><a href="#wind">Winddaten</a></li></ol></li>
           <li><a href="#berichte">Meine Berichte</a>
@@ -284,6 +284,18 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
         <div class="warn"><b>B und C nicht am Anknüpfpunkt einhängen.</b> Dann misst du Pulleyline und Front-Main mit, und die Werte sind viel zu lang. Außerdem koppelt die Pulleyline B und C: Die äußeren B-Leinen werden zuerst straff, und die äußeren C-Leinen bekommen keinen Zug.</div>
       </article>
 
+      <article class="topic" id="fehlmessung">
+        <h3>Fehlmessung – der böse Ton</h3>
+        <p>Grün, Gelb und Rot sagen, wie gut der Kite getrimmt ist. Eine <b>Fehlmessung</b> ist etwas anderes: ein Wert, der so gar nicht stimmen kann. Die App prüft jede Messung und schlägt Alarm, wenn</p>
+        <ul>
+          <li>der Wert fast gleich ist wie bei einer der <b>drei Leinen davor</b> (±3&nbsp;mm) – Leine doppelt gemessen oder verwechselt,</li>
+          <li>die Leine <b>mehr als 30&nbsp;mm</b> von den anderen Leinen derselben Ebene und Seite abweicht – meist fehlt der volle Zug, oder es ist falsch eingehängt (ab der dritten Leine einer Ebene),</li>
+          <li>die erste Leine einer Ebene <b>mehr als 100&nbsp;mm</b> neben dem Soll liegt – Offset oder Einhängepunkt prüfen.</li>
+        </ul>
+        <p>Dann ertönt ein tiefer Doppelton, das Handy vibriert, die Sprachausgabe sagt, was auffällt, und ein roter Hinweis erscheint. Der Wert ist gespeichert, aber die App <b>bleibt auf der Leine</b>: einfach nochmal messen – oder <span class="ui">Weiter</span> tippen, wenn der Wert doch stimmt.</p>
+        <div class="tip">Ausschalten unter <span class="ui">⚙</span> → <span class="ui">Warnton und Ansage bei Fehlmessung</span>.</div>
+      </article>
+
       <article class="topic" id="korrigieren">
         <h3>Korrigieren und von Hand eintragen</h3>
         <ul>
@@ -335,6 +347,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
               <tr><th>Laser-Offset</th><td>Fester Anteil zwischen Leine und Zielscheibe – Trim Checker, Karabiner und Pigtail. Wird von jeder Lasermessung abgezogen. Ermitteln: <a href="#offset">Zuerst: Offset ermitteln</a>.</td></tr>
               <tr><th>Automatisch weiter</th><td>Nach jeder Messung zur nächsten Leine springen.</td></tr>
               <tr><th>Vor dem Überschreiben fragen</th><td>Rückfrage, wenn ein neuer Wert stark vom vorhandenen abweicht (mehr als die Gelb-Toleranz) – schützt z. B. bei Tests vor versehentlichem Überschreiben.</td></tr>
+              <tr><th>Warnton bei Fehlmessung</th><td>Tiefer Doppelton, Vibration und Ansage, wenn ein Wert nicht stimmen kann – siehe <a href="#fehlmessung">Fehlmessung</a>.</td></tr>
               <tr><th>Leine ansagen</th><td>Die App sagt die nächste Leine an (z. B. „a 1“) – praktisch, wenn du nicht aufs Handy schauen willst.</td></tr>
               <tr><th>Kite-Skizze</th><td>Skizze über der Leinenanzeige ein- oder ausblenden.</td></tr>
               <tr><th>Wind-Schnittstelle</th><td>Optional: Adresse und Passwort einer Schnittstelle, die Winddaten automatisch liefert. Ohne Eintrag lädst du Winddaten als Datei (siehe <a href="#wind">Winddaten</a>).</td></tr>

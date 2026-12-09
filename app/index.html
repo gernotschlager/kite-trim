@@ -80,6 +80,8 @@
   .kmap text{font-size:11px;fill:var(--muted);font-weight:700}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
   #group{color:var(--muted);font-size:15px;min-height:1.2em}
+  .offwarn{background:color-mix(in srgb,var(--warn) 14%,var(--panel));border:1.5px solid var(--warn);border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.4}
+  .offwarn a{color:var(--text)}
   .hook{display:flex;align-items:center;gap:10px;width:100%;margin:2px 0 6px;padding:6px 10px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;cursor:pointer;text-align:left}
   .hook svg{width:46px;height:40px;flex:none}
   .hook span{flex:1;min-width:0;font-size:15px;line-height:1.25}
@@ -233,6 +235,8 @@
 
   <div class="kwrap" id="kwrap"><svg id="kmap" class="kmap" viewBox="0 0 360 132" role="img" aria-label="Kite-Skizze: aktuelle Leine"></svg><button class="btn kexp" id="kExp" type="button" aria-label="Skizze vergrößern">⤢</button></div>
 
+  <div class="offwarn" id="offWarn" hidden>⚠ <b>Offset noch nicht ermittelt.</b> Ohne richtiges Offset stimmen die Werte nicht. <a href="../hilfe/index.html#offset" target="_blank" rel="noopener">So geht's</a> · danach unter ⚙ eintragen.</div>
+
   <div class="card">
     <div id="group">&nbsp;</div>
     <button class="hook" id="hook" type="button" aria-label="Einhängepunkt anzeigen"><svg id="hookMini" class="mx" viewBox="0 0 300 260" aria-hidden="true"></svg><span id="hookTxt">–</span></button>
@@ -299,9 +303,9 @@
   <input id="cKey" type="password">
   <label for="cTol">Toleranz grün / gelb (mm)</label>
   <div style="display:flex;gap:8px"><input id="cTol1" type="number" inputmode="numeric"><input id="cTol2" type="number" inputmode="numeric"></div>
-  <label for="cOff">Laser-Offset Zielscheibe (mm)</label>
+  <label for="cOff">Laser-Offset (mm)</label>
   <input id="cOff" type="number" inputmode="decimal">
-  <div class="hint" style="font-size:13px">Wird von jeder Lasermessung der Leinen automatisch abgezogen. Händisch eingetippte Werte bleiben unverändert.</div>
+  <div class="hint" style="font-size:13px">Trim Checker, Karabiner und Pigtail – wird von jeder Lasermessung der Leinen abgezogen. Händisch eingetippte Werte bleiben unverändert. <a href="../hilfe/index.html#offset" target="_blank" rel="noopener">So ermittelst du ihn</a></div>
   <label><input type="checkbox" id="cAuto" style="width:auto"> Nach Messung automatisch weiter</label>
   <label><input type="checkbox" id="cVoice" style="width:auto"> Leine ansagen (Sprachausgabe, z. B. „a 1“ – beim Ebenenwechsel mit Hinweis zum Umhängen)</label>
   <label><input type="checkbox" id="cMap" style="width:auto"> Kite-Skizze anzeigen</label>
@@ -348,7 +352,7 @@
   <h2 id="hookTitle">Einhängen</h2>
   <svg id="hookSvg" class="mx" viewBox="0 0 300 260" role="img" aria-label="Skizze des Mixers mit markiertem Einhängepunkt"></svg>
   <p id="hookInfo" style="margin:0 0 6px;line-height:1.45"></p>
-  <p class="hint" style="font-size:13px;margin:0">Schematische Skizze einer Seite: oben geht es zum Tuch, unten zur Bar. Der orange Punkt ist die Stelle, an der der Trim Checker eingehängt wird; orange ist die Strecke, die gemessen wird.</p>
+  <p class="hint" style="font-size:13px;margin:0">Schematische Skizze einer Seite: oben geht es zum Tuch, unten zur Bar. Der orange Punkt ist die Stelle, an die das Pigtail kommt (Trim Checker – Karabiner – Pigtail); orange ist die Strecke, die gemessen wird.</p>
   <div class="row"><button class="btn primary" id="hookOk" type="button">Verstanden</button></div>
 </dialog>
 
@@ -730,6 +734,7 @@ function render(){
   $('prev').disabled = pos === 0; $('next').disabled = pos === total() - 1;
   store.set('pos:' + kite, pos);
   drawMap(line, side);
+  $('offWarn').hidden = !!cfg.offset && cfg.offset !== 18;   // 18 = alter Standard vom großen Trimmer
   const rehook = renderHook(line, side);
   announce(line, side, rehook);
 }
@@ -810,13 +815,13 @@ document.addEventListener('fullscreenchange', () => { if (!document.fullscreenEl
 
 /* ---------- Einhängepunkt je Ebene (Trim Checker am Trimwerk Go) ---------- */
 const HOOK = {
-  A:{ t:'Anknüpfpunkt Front-Main', sub:'wo die Bar-Leine angeknüpft wird', say:'A-Ebene an den Anknüpfpunkt der Front-Main',
+  A:{ t:'Anknüpfpunkt Front-Main', sub:'Pigtail mit Buchtknoten, wo die Bar-Leine angeknüpft wird', say:'A-Ebene an den Anknüpfpunkt der Front-Main',
       info:'Die A-Leinen laufen als durchgehende Kette bis zur Front-Main. Ihr Soll im Leinenplan zählt ab dem Anknüpfpunkt – dort einhängen.' },
-  B:{ t:'Trimmschlaufe B', sub:'dort, wo die Umlenkrolle hängt', say:'B-Ebene an die Trimmschlaufe B',
+  B:{ t:'Trimmschlaufe B', sub:'Pigtail mit Buchtknoten, Rolle zur Seite schieben', say:'B-Ebene an die Trimmschlaufe B',
       info:'Das Soll der B-Leinen reicht nur bis zur Umlenkrolle. Hängst du am Anknüpfpunkt ein, misst du Pulleyline und Front-Main mit – und B und C ziehen sich über die Pulleyline gegenseitig, sodass die äußeren Leinen keinen Zug bekommen.' },
-  C:{ t:'Trimmschlaufe C', sub:'dort, wo die Umlenkrolle hängt', say:'C-Ebene an die Trimmschlaufe C',
+  C:{ t:'Trimmschlaufe C', sub:'Pigtail mit Buchtknoten, Rolle zur Seite schieben', say:'C-Ebene an die Trimmschlaufe C',
       info:'Wie bei B: Das Soll reicht nur bis zur Umlenkrolle. Direkt an der Trimmschlaufe C eingehängt, bekommt jede C-Leine sauber Zug.' },
-  Z:{ t:'Anknüpfpunkt Back-Main', sub:'wo die Bar-Leine angeknüpft wird', say:'Z-Ebene an den Anknüpfpunkt der Back-Main',
+  Z:{ t:'Anknüpfpunkt Back-Main', sub:'Pigtail mit Buchtknoten, wo die Bar-Leine angeknüpft wird', say:'Z-Ebene an den Anknüpfpunkt der Back-Main',
       info:'Die Z-Leinen (Bremsleinen) laufen bis zur Back-Main. Ihr Soll zählt ab dem Anknüpfpunkt – dort einhängen.' }
 };
 function mixerSVG(lv){
@@ -1234,7 +1239,7 @@ $('cfgSave').onclick = () => {
   cfg = { url:$('cUrl').value.trim(), key:$('cKey').value, tol1:+$('cTol1').value || 5,
           tol2:+$('cTol2').value || 15, auto:$('cAuto').checked, voice:$('cVoice').checked, map:$('cMap').checked, guard:$('cGuard').checked,
           offset: $('cOff').value.trim() === '' ? 18 : +$('cOff').value.replace(',', '.') };
-  store.set('cfg', cfg); $('cfg').close(); loadKites();
+  store.set('cfg', cfg); $('cfg').close(); loadKites(); if (N()) render();
 };
 
 /* ---------- Logbuch (Trimm & Session) ---------- */

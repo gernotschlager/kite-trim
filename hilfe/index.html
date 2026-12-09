@@ -114,7 +114,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
       <nav aria-label="Inhalt">
         <ol>
           <li><a href="#start">Erste Schritte</a>
-            <ol><li><a href="#konto">Konto und Anmeldung</a></li><li><a href="#browser">Passender Browser</a></li><li><a href="#installieren">App auf den Homescreen</a></li><li><a href="#laser-wahl">Welcher Laser?</a></li><li><a href="#laser">Laser verbinden</a></li></ol></li>
+            <ol><li><a href="#konto">Konto und Anmeldung</a></li><li><a href="#browser">Passender Browser</a></li><li><a href="#installieren">App auf den Homescreen</a></li><li><a href="#laser-wahl">Welcher Laser?</a></li><li><a href="#laser">Laser verbinden</a></li><li><a href="#offset">Zuerst: Offset ermitteln</a></li></ol></li>
           <li><a href="#messen">Messen mit der App</a>
             <ol><li><a href="#kite-waehlen">Kite wählen</a></li><li><a href="#ablauf">Ablauf einer Messung</a></li><li><a href="#einhaengen">Wo wird eingehängt?</a></li><li><a href="#korrigieren">Korrigieren und von Hand eintragen</a></li><li><a href="#uebersicht">Übersicht und Vergleich</a></li><li><a href="#sichern">Messreihe sichern</a></li><li><a href="#einstellungen">Einstellungen</a></li></ol></li>
           <li><a href="#logbuch">Logbuch</a>
@@ -211,6 +211,21 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
           <figure class="shot"><img src="img/app_main.webp" width="640" height="1385" loading="lazy" alt="Startansicht der Mess-App mit Kite-Auswahl, Laser-Knopf, Kite-Skizze und aktueller Leine"><figcaption>Oben: Kite, Laser, Übersicht ☰, Logbuch 📒, Einstellungen ⚙</figcaption></figure>
         </div>
       </article>
+
+      <article class="topic" id="offset">
+        <h3>Zuerst: Offset ermitteln</h3>
+        <div class="warn"><b>Vor der ersten Messung erledigen.</b> Ohne richtiges Offset sind alle Werte um denselben Betrag falsch – am Trimwerk Go oft um viele Zentimeter.</div>
+        <p>Der Laser misst nicht nur die Leine, sondern bis zur Zielscheibe. Dazwischen liegen Trim Checker, Karabiner und Pigtail. Dieser feste Anteil ist das <b>Offset</b>. Die App zieht ihn von jeder Lasermessung ab, damit nur die Leine übrig bleibt.</p>
+        <p><b>Die Verbindung zum Kite</b> ist bei allen Ebenen gleich: <b>Trim Checker – Karabiner – Pigtail</b>. Das Pigtail kommt mit einem Buchtknoten an den Einhängepunkt (siehe <a href="#einhaengen">Wo wird eingehängt?</a>). So berührt der Karabiner keine Leine des Kites, und ein einziges Offset gilt für alle Ebenen.</p>
+        <p><b>So ermittelst du das Offset (zwei Minuten, ohne Kite):</b></p>
+        <ol>
+          <li>Trim Checker am Querstift des Trimwerk Go einhängen, Karabiner und Pigtail daran.</li>
+          <li>Das Pigtail mit dem Buchtknoten am Stift des Laser-Case befestigen – genau so, wie du es später am Kite befestigst.</li>
+          <li>Am Case ziehen, bis der Trim Checker am Anschlag ist, und messen. Der angezeigte Laserwert ist dein Offset.</li>
+          <li>Den Wert unter <span class="ui">⚙</span> bei <span class="ui">Laser-Offset (mm)</span> eintragen und speichern.</li>
+        </ol>
+        <div class="tip"><b>Neu ermitteln,</b> wenn du Trim Checker, Karabiner, Pigtail oder Laser-Case wechselst – oder den Knoten anders bindest. Am besten immer denselben Knoten gleich fest ziehen.</div>
+      </article>
     </section>
 
     <!-- ===================== 2 ===================== -->
@@ -237,6 +252,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
       <article class="topic" id="ablauf">
         <h3>Ablauf einer Messung</h3>
         <ol>
+          <li><b>Offset ermittelt und eingetragen?</b> Wenn nicht: <a href="#offset">Zuerst: Offset ermitteln</a>.</li>
           <li>Kite im Trimwerk bzw. Trimwerk Go einspannen und unter Zug setzen (siehe <a href="../diy/index.html">DIY-Anleitung</a>).</li>
           <li>Die App zeigt die aktuelle Leine groß an (z. B. <b>a1</b>), darunter <b>Soll</b> aus dem Leinenplan. Die <b>Kite-Skizze</b> zeigt, wo die Leine sitzt, und das Feld <b>Einhängen</b> darüber, wo der Trim Checker hängen muss (siehe <a href="#einhaengen">Wo wird eingehängt?</a>).</li>
           <li>Laser auf die Zielscheibe richten und messen. Der Wert erscheint unter <b>Gemessen</b>, darunter die Abweichung zum Soll – grün, gelb oder rot je nach <a href="#einstellungen">Toleranz</a>.</li>
@@ -256,14 +272,15 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
 
       <article class="topic" id="einhaengen">
         <h3>Wo wird eingehängt?</h3>
-        <p>Der Trim Checker am Trimwerk Go hängt nicht immer an derselben Stelle. Wo, hängt von der Ebene ab – denn das Soll im Leinenplan zählt je Ebene ab einem anderen Punkt.</p>
+        <p>Die Verbindung ist immer dieselbe: <b>Trim Checker – Karabiner – Pigtail</b>, das Pigtail mit einem Buchtknoten am Kite. Nur die Stelle am Kite hängt von der Ebene ab – denn das Soll im Leinenplan zählt je Ebene ab einem anderen Punkt.</p>
         <table class="def"><tbody>
           <tr><th>A-Ebene</th><td><b>Anknüpfpunkt der Front-Main</b> – dort, wo die Bar-Leine angeknüpft wird</td></tr>
-          <tr><th>B-Ebene</th><td><b>Trimmschlaufe B</b> – dort, wo die Umlenkrolle hängt</td></tr>
-          <tr><th>C-Ebene</th><td><b>Trimmschlaufe C</b> – dort, wo die Umlenkrolle hängt</td></tr>
+          <tr><th>B-Ebene</th><td><b>Trimmschlaufe B</b> – dort, wo die Umlenkrolle hängt; die Rolle zur Seite schieben</td></tr>
+          <tr><th>C-Ebene</th><td><b>Trimmschlaufe C</b> – dort, wo die Umlenkrolle hängt; die Rolle zur Seite schieben</td></tr>
           <tr><th>Z-Ebene</th><td><b>Anknüpfpunkt der Back-Main</b></td></tr>
         </tbody></table>
         <p>Die App zeigt den Einhängepunkt bei jeder Leine im Feld <span class="ui">Einhängen</span> an. Wechselt die Ebene oder die Seite, leuchtet es orange <b>⇄ Jetzt umhängen</b>, das Handy vibriert, und die Sprachausgabe sagt es an. Ein Tipp auf das Feld zeigt eine Skizze des Mixers mit dem Einhängepunkt.</p>
+        <div class="tip"><b>Warum Pigtail und Karabiner?</b> Die Kanten eines Karabiners können Dyneema beschädigen. Mit dem Pigtail dazwischen berühren die Leinen des Kites nur Leine – und weil die Verbindung bei allen Ebenen gleich ist, reicht ein einziges <a href="#offset">Offset</a>.</div>
         <div class="warn"><b>B und C nicht am Anknüpfpunkt einhängen.</b> Dann misst du Pulleyline und Front-Main mit, und die Werte sind viel zu lang. Außerdem koppelt die Pulleyline B und C: Die äußeren B-Leinen werden zuerst straff, und die äußeren C-Leinen bekommen keinen Zug.</div>
       </article>
 
@@ -315,14 +332,14 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
           <div>
             <table class="def"><tbody>
               <tr><th>Toleranz grün / gelb</th><td>Bis zu welcher Abweichung (mm) ein Wert grün bzw. gelb angezeigt wird; darüber rot. Voreinstellung 5 / 15 mm.</td></tr>
-              <tr><th>Laser-Offset</th><td>Abstand von der Zielscheibe, auf die der Laser misst, bis zum Einhängepunkt der Leine. Wird von jeder Lasermessung abgezogen (Voreinstellung 18&nbsp;mm).</td></tr>
+              <tr><th>Laser-Offset</th><td>Fester Anteil zwischen Leine und Zielscheibe – Trim Checker, Karabiner und Pigtail. Wird von jeder Lasermessung abgezogen. Ermitteln: <a href="#offset">Zuerst: Offset ermitteln</a>.</td></tr>
               <tr><th>Automatisch weiter</th><td>Nach jeder Messung zur nächsten Leine springen.</td></tr>
               <tr><th>Vor dem Überschreiben fragen</th><td>Rückfrage, wenn ein neuer Wert stark vom vorhandenen abweicht (mehr als die Gelb-Toleranz) – schützt z. B. bei Tests vor versehentlichem Überschreiben.</td></tr>
               <tr><th>Leine ansagen</th><td>Die App sagt die nächste Leine an (z. B. „a 1“) – praktisch, wenn du nicht aufs Handy schauen willst.</td></tr>
               <tr><th>Kite-Skizze</th><td>Skizze über der Leinenanzeige ein- oder ausblenden.</td></tr>
               <tr><th>Wind-Schnittstelle</th><td>Optional: Adresse und Passwort einer Schnittstelle, die Winddaten automatisch liefert. Ohne Eintrag lädst du Winddaten als Datei (siehe <a href="#wind">Winddaten</a>).</td></tr>
             </tbody></table>
-            <div class="tip"><b>Laser-Offset für deine Zielscheibe ermitteln:</b> Leine einhängen und unter Zug bringen. Dann mit dem Messschieber den Abstand von der Vorderseite der Zielscheibe bis zu der Stelle messen, an der die Schlaufe am Stift bzw. an der Schraube anliegt. Diesen Wert unter „Laser-Offset Zielscheibe“ eintragen.</div>
+            <div class="tip"><b>Laser-Offset:</b> Wie du ihn in zwei Minuten ohne Kite ermittelst, steht unter <a href="#offset">Zuerst: Offset ermitteln</a>.</div>
           </div>
           <figure class="shot"><img src="img/app_cfg.webp" width="640" height="1385" loading="lazy" alt="Einstellungen der Mess-App"><figcaption>Einstellungen ⚙</figcaption></figure>
         </div>
@@ -703,7 +720,7 @@ pre.code{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-
           <div><b>Freigabe</b><span>Erlaubnis, dass Freunde, alle Mitglieder oder ein Käufer einen Kite bzw. eine Messreihe sehen.</span></div>
           <div><b>Front-Main</b><span>Hauptleine, an der die Frontline angeknüpft wird. Über den Mixer laufen hier A-, B- und C-Ebene zusammen.</span></div>
           <div><b>Knotenleiter</b><span>Reihe von Knoten an der Bar zum Verlängern der Backlines; gleicht den Versatz zwischen Front- und Back-Main aus.</span></div>
-          <div><b>Laser-Offset</b><span>Abstand von der Zielscheibe bis zum Einhängepunkt der Leine. Einmal unter Zug messen und in den Einstellungen ⚙ unter „Laser-Offset Zielscheibe“ eintragen. Die App zieht ihn von jeder Lasermessung ab, damit die Leinenlänge ab dem Einhängepunkt stimmt.</span></div>
+          <div><b>Laser-Offset</b><span>Fester Anteil zwischen Leine und Zielscheibe: Trim Checker, Karabiner und Pigtail. Einmal ohne Kite messen (siehe <a href="#offset">Zuerst: Offset ermitteln</a>) und unter ⚙ eintragen. Die App zieht ihn von jeder Lasermessung ab, damit die Leinenlänge ab dem Einhängepunkt stimmt.</span></div>
           <div><b>Leinenplan</b><span>Solllängen aller Waageleinen laut Hersteller.</span></div>
           <div><b>Marker-Leine</b><span>Ausgewählte Leine je Ebene, die vor und nach dem Trimm gemessen wird.</span></div>
           <div><b>Messreihe</b><span>Ein kompletter Messdurchgang eines Kites; laufend oder gesichert.</span></div>

@@ -39,7 +39,7 @@
   select,input,button{font:inherit;color:inherit}
   select,input{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
   header select{flex:1}
-  .btn{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer}
+  .btn{background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   .btn:hover{border-color:var(--muted)}
   .btn:active{transform:scale(.97)}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
@@ -111,13 +111,14 @@
   .nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   .nav .btn{padding:20px 6px;font-size:20px;font-weight:700}
   .del{color:var(--bad)}
+  .del.armed{background:var(--bad);border-color:var(--bad);color:#fff}
   .manual{display:flex;gap:8px}
   .manual input{flex:1}
-  #toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:#222a35;
+  #toast{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:90;background:#222a35;
     border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:10px;
     box-shadow:0 8px 30px rgba(0,0,0,.5)}
   #toast.show{display:flex} #toast span{flex:1}
-  #kfull:not([hidden]) ~ #toast, body:has(#kfull:not([hidden])) #toast{z-index:80;bottom:calc(64px + env(safe-area-inset-bottom))}
+  #kfull:not([hidden]) ~ #toast, body:has(#kfull:not([hidden])) #toast{z-index:90}
   #queue{font-size:13px;color:var(--warn);text-align:center;min-height:1em}
   dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:16px;width:min(560px,94vw);max-height:90dvh}
   dialog::backdrop{background:rgba(0,0,0,.6)}
@@ -897,7 +898,7 @@ function announce(line, side, rehook){
 function switchSide(){ if (!N()) return; pos = pos < N() ? pos + N() : pos - N(); render();
   showToast(`Gewechselt auf ${pos < N() ? 'LINKS' : 'RECHTS'} · ${cur().line.name}`); }
 $('sideTag').onclick = switchSide;
-function go(d){ if (!N()) return; pos = Math.max(0, Math.min(total() - 1, pos + d)); render(); }
+function go(d){ if (!N()) return; pos = Math.max(0, Math.min(total() - 1, pos + d)); if (delArmed !== null) delDisarm(); render(); }
 
 function showToast(txt, undo, err){
   $('toastTxt').textContent = txt;
@@ -1024,11 +1025,12 @@ $('del').onclick = () => {
   if (!N()) return;
   const { line, side } = cur();
   if (line[side] == null) return showToast('Hier ist noch kein Wert');
-  if (delArmed !== pos){ delArmed = pos; showToast(`Nochmal tippen: ${line.name} ${side === 'L' ? 'links' : 'rechts'} (${fmt(line[side])} mm) löschen`); setTimeout(() => { if (delArmed === pos) delArmed = null; }, 4000); return; }
-  delArmed = null;
+  if (delArmed !== pos){ delArmed = pos; $('del').classList.add('armed'); $('del').textContent = '✕ Wirklich?'; setTimeout(() => { if (delArmed === pos) delDisarm(); }, 4000); return; }
+  delDisarm();
   const old = setValue(pos, ''); lastUndo = { p:pos, old };
   showToast(`${line.name} ${side === 'L' ? 'links' : 'rechts'} gelöscht`, true); render();
 };
+function delDisarm(){ delArmed = null; $('del').classList.remove('armed'); $('del').textContent = '✕ Löschen'; }
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 function manualEnter(id){

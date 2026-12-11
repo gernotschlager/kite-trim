@@ -51,6 +51,15 @@ tr.lvl td{font-family:var(--f-display);font-weight:600;letter-spacing:.08em;text
 .note p+p{margin-top:8px}
 section.block{padding:0;margin-top:28px}
 section.block h2{font-size:28px;margin-bottom:12px}
+.verify{margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
+.verify .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.verify input{font:inherit;font-family:var(--f-mono);font-size:16px;color:var(--ink);background:var(--paper,var(--sheet));border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:0 12px;flex:1;min-width:220px;text-transform:uppercase}
+.verify button{font:inherit;font-family:var(--f-display);font-weight:600;letter-spacing:.06em;text-transform:uppercase;min-height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--accent);background:transparent;color:var(--accent-ink);cursor:pointer}
+.verify .res{font-weight:600;margin-top:10px}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.phgrid figure{margin:0}
+.phgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--rule);display:block;background:var(--rule)}
+.phgrid figcaption{font-size:13px;color:var(--ink-2);margin-top:4px}
 </style>
 </head>
 <body>
@@ -91,7 +100,20 @@ section.block h2{font-size:28px;margin-bottom:12px}
           <div class="fact"><div class="k">Zustand</div><div class="v" id="fState">–</div></div>
           <div class="fact"><div class="k">Gemessen</div><div class="v" id="fCount">–</div></div>
         </div>
+        <div class="verify" id="verify" hidden>
+          <div class="k" style="font-family:var(--f-display);text-transform:uppercase;letter-spacing:.1em;font-size:12px;color:var(--ink-2);font-weight:600">Ist das dieser Kite?</div>
+          <p class="muted" style="margin:4px 0 0;font-size:14px">Gib die Seriennummer vom Etikett am Kite ein. Der Bericht prüft, ob sie zu dieser Messung gehört – die Nummer selbst wird hier nicht angezeigt.</p>
+          <div class="row"><input id="vIn" placeholder="z. B. FKS050700-…" autocomplete="off" autocapitalize="characters" aria-label="Seriennummer vom Etikett"><button type="button" id="vBtn">Prüfen</button></div>
+          <div class="res" id="vRes" aria-live="polite"></div>
+        </div>
       </div>
+
+      <section class="block" id="phBlock" hidden>
+        <div class="sheet">
+          <h2>Fotos</h2>
+          <div class="phgrid" id="phGrid"></div>
+        </div>
+      </section>
 
       <div class="cmpbar">
         <label for="cmpSel">Vergleichen mit</label>
@@ -144,7 +166,8 @@ const lvlOf = n => /^br/i.test(n) ? 'Z' : (n[0] || '?').toUpperCase();
 const LV = { A:'A-Ebene', B:'B-Ebene', C:'C-Ebene', Z:'Z-Ebene' };
 const cls = d => d == null ? 'muted' : Math.abs(d) <= 5 ? 'ok' : Math.abs(d) <= 15 ? 'warn' : 'bad';
 const sgn = d => d == null ? '–' : (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(Math.round(d));
-let data = null;
+let data = null, SB = null, TOKEN = '';
+const PH_CAT = { kite:'Kite', tuch:'Am Tuch', versatz:'Versatz', etikett:'Etikett' };
 
 function fail(msg){ $('state').textContent = msg; }
 
@@ -156,6 +179,7 @@ async function load(){
   if (!s){  // neue Links: Bericht aus Supabase (nur über den geheimen Link lesbar)
     try{
       const C = window.TRIMWERK_CONFIG, sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: false } });
+      SB = sb; TOKEN = t;
       const { data, error } = await sb.rpc('shared_report', { t });
       if (error) throw error;
       if (!data || !data.ok) return fail((data && data.error) || 'Messprotokoll nicht gefunden.');
@@ -176,7 +200,11 @@ function show(j){
   $('kite').textContent = 'Flysurfer ' + String(j.kite || '').replace(/m²$/, ' m²');
   document.title = `Messprotokoll ${j.kite} – Trimwerk`;
   $('fDate').textContent = fmtDate(j.datum);
-  $('fSerial').textContent = j.serial || '–';
+  $('fSerial').textContent = j.serial || (j.serial_known ? 'hinterlegt' : '–');
+  $('verify').hidden = !(SB && !j.serial && j.serial_known);
+  const ph = (j.photos || []).filter(p => /^https:\/\//.test(p.url || ''));
+  $('phBlock').hidden = !ph.length;
+  $('phGrid').innerHTML = ph.map((p, i) => `<figure><a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" loading="lazy" alt="Foto ${i + 1}: ${esc(PH_CAT[p.cat] || 'Foto')}"></a><figcaption>${esc(PH_CAT[p.cat] || 'Foto')}</figcaption></figure>`).join('');
   $('fState').textContent = j.zustand || '–';
   const n = j.lines.length * 2, m = j.lines.reduce((a, l) => a + (l.L != null) + (l.R != null), 0);
   $('fCount').textContent = `${m} von ${n} Leinen`;
@@ -227,6 +255,21 @@ function render(){
 }
 
 $('cmpSel').onchange = render;
+$('vBtn').onclick = async () => {
+  const v = $('vIn').value.trim(), out = $('vRes');
+  if (v.length < 4){ out.className = 'res warn'; out.textContent = 'Bitte die ganze Seriennummer eingeben.'; return; }
+  $('vBtn').disabled = true; out.className = 'res muted'; out.textContent = 'wird geprüft …';
+  try{
+    const { data: r, error } = await SB.rpc('verify_serial', { s: v, t: TOKEN });
+    if (error) throw error;
+    if (!r.ok){ out.className = 'res warn'; out.textContent = r.error; }
+    else if (!r.known){ out.className = 'res muted'; out.textContent = 'Für diesen Kite ist keine Seriennummer hinterlegt.'; }
+    else if (r.match){ out.className = 'res ok'; out.textContent = '✓ Stimmt überein – diese Messung gehört zum Kite mit dieser Seriennummer.'; }
+    else { out.className = 'res bad'; out.textContent = '✗ Stimmt nicht überein. Bitte Eingabe prüfen (0 und O, 1 und I).'; }
+  }catch(e){ out.className = 'res warn'; out.textContent = 'Prüfung gerade nicht möglich. Bitte später erneut versuchen.'; }
+  $('vBtn').disabled = false;
+};
+$('vIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('vBtn').click(); });
 load();
 </script>
 </body>

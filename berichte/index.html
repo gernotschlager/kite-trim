@@ -54,7 +54,7 @@ body{background:var(--paper)}
 /* Vergleich nebeneinander: Abschnitte zeilenweise ausrichten, damit gleiche Inhalte auf gleicher Höhe stehen */
 @media screen and (min-width:1181px){
   .pair{row-gap:16px}
-  .pair .rep.paired{display:grid;grid-template-rows:subgrid;grid-row:span 7;gap:16px}
+  .pair .rep.paired{display:grid;grid-template-rows:subgrid;grid-row:span 8;gap:16px}
 }
 .rep{display:flex;flex-direction:column;gap:16px;min-width:0}
 .sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:22px;min-width:0}
@@ -159,6 +159,19 @@ details.sheet[open]>summary{margin-bottom:12px}
 .shbox select,.shbox input[type=text]{width:100%;background:var(--paper);border:1.5px solid var(--rule);border-radius:8px;color:var(--ink);padding:10px 12px;font:inherit}
 .shbox .chk{display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:14.5px;color:var(--ink)}
 .shbox .chk input{accent-color:var(--accent);width:18px;height:18px;margin-top:2px}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.phgrid figure{margin:0;position:relative}
+.phgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--rule);display:block;background:var(--grid)}
+.phgrid figcaption{font-size:13px;color:var(--ink-2);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.phgrid .phdel{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.phgrid .phdel.armed{background:var(--bad)}
+.phbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.phbar select{background:var(--paper);border:1.5px solid var(--rule);border-radius:8px;color:var(--ink);padding:8px 10px;font:inherit}
+.vbox .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.vbox input{flex:1;min-width:200px;background:var(--paper);border:1.5px solid var(--rule);border-radius:8px;color:var(--ink);padding:10px 12px;font:inherit;font-family:var(--f-mono);text-transform:uppercase}
+.vres{font-weight:600;margin-top:10px}
+.vres.ok{color:var(--ok)} .vres.bad{color:var(--bad)} .vres.warn{color:var(--warn)}
+@media print{.phbar,.phdel,.vbox{display:none!important}}
 .shbox .qr{background:#fff;padding:10px;border-radius:8px;width:max-content;margin:12px 0}
 .shbox .row{display:flex;gap:10px;flex-wrap:wrap}
 .vbtn{font:600 12.5px var(--f-display);letter-spacing:.08em;text-transform:uppercase;border:1.5px solid var(--rule);background:none;color:var(--ink-2);border-radius:999px;padding:3px 10px;cursor:pointer;white-space:nowrap}
@@ -382,6 +395,7 @@ function report(rep, slot, paired){
       <div class="meta">${metaCells.map(([l,v]) => `<div><div class="lbl">${l}</div><div class="v">${esc(v)}</div></div>`).join('')}</div>
     </header>
     ${paired ? '' : shareBox(rep)}
+    ${paired ? '' : verifyBox(rep)}
     <section class="kpis" aria-label="Kennzahlen">
       ${kpi('Symmetrie', isNaN(a.sym) ? '–' : a.sym, '%', 'Leinenpaare innerhalb ±5 mm')}
       ${kpi('Ebenenabgleich', isNaN(a.gap) ? '–' : r0(a.gap), 'mm', 'größter Abstand B/C zur A-Ebene')}
@@ -408,6 +422,7 @@ function report(rep, slot, paired){
       <div class="secthead"><h3>Trimm-Logbuch</h3><span class="lbl">${dt(rep.datum)}</span></div>
       ${logRows(rep)}
     </section>
+    ${photoSec(rep, paired)}
     <section class="sheet">
       <div class="secthead"><h3>Messreihe</h3><span class="lbl">alle Leinen · mm</span></div>
       ${lineTable(rep)}
@@ -441,6 +456,7 @@ function shareBox(rep){
       <div></div>
     </div>
     <label class="chk"><input type="checkbox" id="shBasis"><span>Anonym für Vergleiche freigeben – Käufer desselben Modells sehen diese Messreihe ohne Namen als Vergleich.</span></label>
+    <label class="chk"><input type="checkbox" id="shSerial"><span>Seriennummer und Etikett-Fotos im Link zeigen – nur für einen bestimmten Käufer. Ohne Häkchen bleibt die Nummer verborgen; der Käufer kann sie aber von seinem Etikett eingeben und prüfen lassen.</span></label>
     <div class="row"><button class="btn primary sm" id="shMake">🔗 Link für Käufer erstellen</button></div>
     <div id="shOut" hidden>
       <input type="text" id="shLink" readonly aria-label="Link für Käufer" style="margin-top:14px">
@@ -469,9 +485,9 @@ async function shareInit(rep){
   const status = (on, opt) => { const c = $('shStatus'); c.textContent = on ? (opt ? 'Link aktiv · im Vergleich' : 'Link aktiv') : 'nicht freigegeben'; c.className = 'chip' + (on ? ' ok' : ''); c.style.color = on ? '' : 'var(--ink-2)'; $('shMake').textContent = on ? '🔗 Link aktualisieren' : '🔗 Link für Käufer erstellen'; };
   $('shState').value = rep.zustand || 'gebraucht';
   try {
-    const r = await sb.from('measurements').select('share_token, share_active, compare_opt_in, state').eq('id', rep.id).single();
+    const r = await sb.from('measurements').select('share_token, share_active, compare_opt_in, state, share_serial').eq('id', rep.id).single();
     if (r.error) throw new Error(r.error.message);
-    const m = r.data; if (m.state) $('shState').value = m.state; $('shBasis').checked = !!m.compare_opt_in;
+    const m = r.data; if (m.state) $('shState').value = m.state; $('shBasis').checked = !!m.compare_opt_in; $('shSerial').checked = !!m.share_serial;
     status(m.share_active && m.share_token, m.compare_opt_in);
     if (m.share_active && m.share_token){ box.open = true; showLink(m.share_token); }
   } catch (e) { status(false); }
@@ -479,12 +495,18 @@ async function shareInit(rep){
     err(''); $('shMake').disabled = true;
     try {
       const st = $('shState').value;
-      const u = await sb.from('measurements').update({state: st}).eq('id', rep.id); if (u.error) throw new Error(u.error.message);
+      const u = await sb.from('measurements').update({state: st, share_serial: $('shSerial').checked}).eq('id', rep.id); if (u.error) throw new Error(u.error.message);
       const token = await rpc('share_enable', {m: rep.id, opt_in: $('shBasis').checked});
       rep.zustand = st; LIST.forEach(x => { if (x.id === rep.id) x.zustand = st; });
       status(true, $('shBasis').checked); await showLink(token); drawList();
     } catch (e) { err(e.message); }
     $('shMake').disabled = false;
+  };
+  $('shSerial').onchange = async () => {
+    err('');
+    const u = await sb.from('measurements').update({share_serial: $('shSerial').checked}).eq('id', rep.id);
+    if (u.error){ err(u.error.message); $('shSerial').checked = !$('shSerial').checked; }
+    else delete cache[rep.id];
   };
   $('shCopy').onclick = async () => { try { await navigator.clipboard.writeText($('shLink').value); $('shCopy').textContent = 'Kopiert ✓'; setTimeout(() => $('shCopy').textContent = 'Link kopieren', 2000); } catch (e) { $('shLink').select(); } };
   $('shShare').onclick = async () => {
@@ -501,6 +523,103 @@ async function shareInit(rep){
       $('shOut').hidden = true; status(false);
     } catch (e) { err(e.message); }
   };
+}
+
+/* ---------- Fotos ---------- */
+const PH_CAT = {kite:'Kite', tuch:'Am Tuch', versatz:'Versatz', etikett:'Etikett'};
+function photoSec(rep, paired){
+  const ph = (rep.photos || []).filter(p => /^https:\/\//.test(p.url || ''));
+  const own = rep.mine && !paired;
+  const grid = ph.length ? `<div class="phgrid">${ph.map((p, i) => `<figure>
+      <a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" loading="lazy" alt="Foto ${i + 1}: ${esc(PH_CAT[p.cat] || 'Foto')}"></a>
+      ${own && p.id ? `<button type="button" class="phdel" data-phdel="${esc(p.id)}" aria-label="Foto entfernen">×</button>` : ''}
+      <figcaption>${esc(PH_CAT[p.cat] || 'Foto')}${p.src === 'logbuch' ? ' · Logbuch' : ''}${rep.mine && p.cat === 'etikett' ? ` <span class="chip" style="color:var(--ink-2)">${rep.share_serial ? 'auch im Käufer-Link' : 'nur für dich'}</span>` : ''}</figcaption>
+    </figure>`).join('')}</div>` : `<p class="cnote" style="margin:0">Keine Fotos zu dieser Messreihe.</p>`;
+  const bar = own ? `<div class="phbar">
+      <select id="phCat" aria-label="Art des Fotos"><option value="kite">Kite / Zustand</option><option value="etikett">Etikett (Seriennummer)</option></select>
+      <button type="button" class="btn sm" id="phCamBtn">📷 Foto</button>
+      <button type="button" class="btn sm" id="phGalBtn">🖼 Galerie</button>
+      <input type="file" id="phCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="phGal" accept="image/*" multiple hidden>
+      <span class="cnote" id="phMsg" style="margin:0"></span>
+    </div>` : '';
+  return `<section class="sheet">
+      <div class="secthead"><h3>Fotos</h3><span class="lbl">${ph.length} Foto${ph.length === 1 ? '' : 's'}</span></div>
+      ${grid}${bar}
+    </section>`;
+}
+async function shrinkImage(file){
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((ok, bad) => c.toBlob(b => b ? ok(b) : bad(new Error('Bild konnte nicht gelesen werden')), 'image/jpeg', 0.82));
+}
+function photoInit(rep){
+  if (!rep.mine || !$('phCamBtn')) return;
+  const msg = t => { $('phMsg').textContent = t || ''; };
+  const upload = async files => {
+    const s = await TW.session(); if (!s) throw new Error('Bitte neu anmelden');
+    const cat = $('phCat').value, folder = String(rep.kite || 'kite').replace(/[^A-Za-z0-9]+/g, '-');
+    let n = 0;
+    for (const f of files){
+      msg(`Foto ${++n} von ${files.length} wird hochgeladen …`);
+      const blob = await shrinkImage(f);
+      const path = `${s.user.id}/${folder}/${rep.datum}_bericht-${cat}_${Date.now().toString(36)}.jpg`;
+      let r = await sb.storage.from('photos').upload(path, blob, {contentType: 'image/jpeg'}); if (r.error) throw new Error(r.error.message);
+      r = await sb.storage.from('photos').createSignedUrl(path, 60 * 60 * 24 * 365 * 5); if (r.error) throw new Error(r.error.message);
+      const ins = await sb.from('report_photos').insert({measurement_id: rep.id, kite_id: rep.kite_id, cat, path, url: r.data.signedUrl});
+      if (ins.error) throw new Error(ins.error.message);
+    }
+    delete cache[rep.id]; show();
+  };
+  const pick = inp => async () => {
+    const files = [...inp.files]; inp.value = ''; if (!files.length) return;
+    $('phCamBtn').disabled = $('phGalBtn').disabled = true;
+    try { await upload(files); } catch (e) { msg('⚠ ' + e.message); $('phCamBtn').disabled = $('phGalBtn').disabled = false; }
+  };
+  $('phCamBtn').onclick = () => $('phCam').click();
+  $('phGalBtn').onclick = () => $('phGal').click();
+  $('phCam').onchange = pick($('phCam'));
+  $('phGal').onchange = pick($('phGal'));
+  document.querySelectorAll('[data-phdel]').forEach(b => b.onclick = async () => {
+    if (!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent = '?'; setTimeout(() => { b.classList.remove('armed'); b.textContent = '×'; }, 3000); return; }
+    try {
+      const id = b.dataset.phdel;
+      const r = await sb.from('report_photos').select('path').eq('id', id).single();
+      const d = await sb.from('report_photos').delete().eq('id', id); if (d.error) throw new Error(d.error.message);
+      if (r.data && r.data.path) await sb.storage.from('photos').remove([r.data.path]);
+      delete cache[rep.id]; show();
+    } catch (e) { msg('⚠ ' + e.message); }
+  });
+}
+
+/* ---------- Seriennummer prüfen (Bericht eines Freundes) ---------- */
+function verifyBox(rep){
+  if (rep.mine || !rep.serial_known) return '';
+  return `<section class="sheet vbox">
+      <div class="secthead"><h3>Seriennummer prüfen</h3><span class="lbl">bleibt verborgen</span></div>
+      <p style="margin:0">Gib die Seriennummer vom Etikett des Kites ein. Der Bericht sagt dir, ob sie zu dieser Messung gehört – die Nummer selbst wird nicht angezeigt.</p>
+      <div class="row"><input id="vIn" placeholder="z. B. FKS050700-…" autocomplete="off" autocapitalize="characters" aria-label="Seriennummer vom Etikett"><button type="button" class="btn sm" id="vBtn">Prüfen</button></div>
+      <div class="vres" id="vRes" aria-live="polite"></div>
+    </section>`;
+}
+function verifyInit(rep){
+  if (!$('vBtn')) return;
+  $('vBtn').onclick = async () => {
+    const v = $('vIn').value.trim(), out = $('vRes');
+    if (v.length < 4){ out.className = 'vres warn'; out.textContent = 'Bitte die ganze Seriennummer eingeben.'; return; }
+    $('vBtn').disabled = true;
+    try {
+      const r = await rpc('verify_serial', {s: v, m: rep.id});
+      if (!r.ok){ out.className = 'vres warn'; out.textContent = r.error; }
+      else if (!r.known){ out.className = 'vres'; out.textContent = 'Für diesen Kite ist keine Seriennummer hinterlegt.'; }
+      else if (r.match){ out.className = 'vres ok'; out.textContent = '✓ Stimmt überein – diese Messung gehört zum Kite mit dieser Seriennummer.'; }
+      else { out.className = 'vres bad'; out.textContent = '✗ Stimmt nicht überein. Bitte Eingabe prüfen (0 und O, 1 und I).'; }
+    } catch (e) { out.className = 'vres warn'; out.textContent = e.message; }
+    $('vBtn').disabled = false;
+  };
+  $('vIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('vBtn').click(); });
 }
 
 /* ---------- Vergleich ---------- */
@@ -652,7 +771,7 @@ async function show(){
   try {
     const reps = await Promise.all(SEL.map(getRep));
     const foot = `<p class="printfoot">trimwerk.app · erstellt am ${new Date().toLocaleDateString('de-AT')} · Werte in mm nach Abzug des Laser-Offsets, Abweichung = Ist − Soll laut Leinenplan des Herstellers.</p>`;
-    if (reps.length === 1){ v.innerHTML = report(reps[0], '', false) + foot; shareInit(reps[0]); }
+    if (reps.length === 1){ v.innerHTML = report(reps[0], '', false) + foot; shareInit(reps[0]); photoInit(reps[0]); verifyInit(reps[0]); }
     else v.innerHTML = compare(reps[0], reps[1]) + `<div class="pair${reps[0].kite === reps[1].kite ? ' samekite' : ''}">${report(reps[0], 'A', true)}${report(reps[1], 'B', true)}</div>` + foot;
     const sw = $('swap'); if (sw) sw.onclick = () => { SEL.reverse(); show(); };
     const cb = $('closeB'); if (cb) cb.onclick = () => { SEL = SEL.slice(0, 1); show(); };

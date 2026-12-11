@@ -1600,13 +1600,19 @@ function phRender(){
 }
 document.querySelectorAll('.ph').forEach(w => {
   const cat = w.dataset.cat, inp = w.querySelector('input[type=file]');
-  w.querySelector('button.btn').onclick = () => inp.click();
+  // Android zeigt bei „multiple“ nur die Fotoauswahl ohne Kamera → eigener Kamera-Knopf (capture) plus Galerie
+  const cam = inp.cloneNode(); cam.removeAttribute('multiple'); cam.setAttribute('capture', 'environment'); w.appendChild(cam);
+  const camBtn = w.querySelector('button.btn');
+  const gal = document.createElement('button'); gal.type = 'button'; gal.className = 'btn'; gal.textContent = '🖼 Galerie';
+  camBtn.after(gal);
+  camBtn.onclick = () => cam.click();
+  gal.onclick = () => inp.click();
   w.querySelector('.phList').onclick = e => {
     const i = e.target.dataset?.i; if (i == null) return;
     lbPhotos[cat].splice(+i, 1); phRender(); lbDraftSave();
   };
-  inp.onchange = async () => {
-    const files = [...inp.files]; inp.value = '';
+  const onPick = async (src) => {
+    const files = [...src.files]; src.value = '';
     for (const f of files){
       const item = { url:'' }; lbPhotos[cat].push(item); phRender();
       try{
@@ -1620,8 +1626,9 @@ document.querySelectorAll('.ph').forEach(w => {
       phRender(); lbDraftSave();
     }
   };
+  inp.onchange = () => onPick(inp);
+  cam.onchange = () => onPick(cam);
 });
-
 /* Aufklappbare optionale Bereiche (Trimmschlaufen, Pulleylines, Bar) */
 const SEC_CHK = ['lbLoopOn','lbPulOn','lbBarOn'];
 const secOn = id => $(id).checked;

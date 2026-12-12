@@ -39,6 +39,9 @@ export function createViewer(el, parts, opts = {}) {
     const color = p.color ? parseInt(p.color.slice(1), 16) : i === big ? 0x9aa5ae : [0xff7a2e, 0x5aa7e8, 0x3cc487, 0xe3b13c][k++ % 4];
     colors.push('#' + color.toString(16).padStart(6, '0'));
     const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.62, metalness: 0.05, flatShading: false });
+    // Wo das große Teil und ein Anbauteil in derselben Fläche liegen, flackern sonst beide Farben (Z-Fighting):
+    // das große Teil minimal nach hinten schieben, damit das Anbauteil immer vorne gezeichnet wird.
+    if (i === big) { mat.polygonOffset = true; mat.polygonOffsetFactor = 1; mat.polygonOffsetUnits = 2; }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = p.name || 'Teil ' + (i + 1);
     group.add(mesh);
